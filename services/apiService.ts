@@ -1,8 +1,29 @@
+/**
+ * API Service
+ *
+ * Centralized service for fetching drug and health topic data from multiple
+ * authoritative medical sources:
+ * - RxNorm API (NIH) - Drug name resolution and RxCUI identifiers
+ * - RxClass API (NIH) - Drug classification
+ * - openFDA API - FDA drug labels and adverse reactions
+ * - MedlinePlus Connect - Consumer-friendly drug information
+ * - MedlinePlus Web Service - Health topic searches
+ *
+ * All API calls are cached in memory to improve performance and reduce
+ * redundant network requests.
+ */
 
 import type { MedlineLink, HealthTopic } from '../types';
 
+// In-memory cache for API responses
 const memCache = new Map<string, any>();
 
+/**
+ * Generic caching wrapper for API calls
+ * @param key - Unique cache key for the request
+ * @param fn - Async function to execute if cache miss
+ * @returns Cached or freshly fetched data
+ */
 async function cached<T,>(key: string, fn: () => Promise<T>): Promise<T> {
   if (memCache.has(key)) return memCache.get(key);
   const val = await fn();
@@ -10,7 +31,16 @@ async function cached<T,>(key: string, fn: () => Promise<T>): Promise<T> {
   return val;
 }
 
-/** RxNorm: resolve free-text name → RxCUI (normalized/approximate) */
+/**
+ * Resolves a drug name to its RxCUI identifier using RxNorm API
+ *
+ * Tries two search strategies:
+ * 1. Normalized search (search=2)
+ * 2. Approximate match fallback
+ *
+ * @param name - Drug name (brand or generic)
+ * @returns RxCUI string or null if not found
+ */
 export async function fetchRxCuiByName(name: string): Promise<string | null> {
   const key = `rxcui:${name.toLowerCase()}`;
   return cached(key, async () => {

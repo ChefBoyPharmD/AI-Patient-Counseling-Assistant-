@@ -1,6 +1,7 @@
 
 import React from 'react';
 import type { HealthTopic } from '../types';
+import { sanitizeHtml } from '../utils/helpers';
 
 const InfoCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="rounded-lg border border-gray-800 bg-gray-900/50 p-4">
@@ -20,9 +21,9 @@ export default function TopicResearchView({ topic }: { topic: HealthTopic }) {
       </InfoCard>
 
       <InfoCard title="MedlinePlus Summary">
-        <div 
-          className="prose prose-invert prose-sm max-w-none text-gray-300" 
-          dangerouslySetInnerHTML={{ __html: topic.summaryHtml }} 
+        <div
+          className="prose prose-invert prose-sm max-w-none text-gray-300"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(topic.summaryHtml) }}
         />
         <p className="text-sm mt-3">
           <a className="text-orange-500 hover:text-orange-400 hover:underline" href={topic.url} target="_blank" rel="noreferrer">
